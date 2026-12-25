@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         foreach ((array)($_POST['retirer'] ?? []) as $mid) {
             $m = q('SELECT * FROM medias WHERE id = ? AND annonce_id = ?', [(int)$mid, $id])->fetch();
-            if ($m) { @unlink(__DIR__ . '/uploads/' . basename($m['fichier'])); q('DELETE FROM medias WHERE id = ?', [$m['id']]); }
+            if ($m) { supprimer_fichier($m['fichier']); q('DELETE FROM medias WHERE id = ?', [$m['id']]); }
         }
         $refus = 0; $nb = (int)q('SELECT COUNT(*) FROM medias WHERE annonce_id = ?', [$id])->fetchColumn();
         foreach ((array)($_FILES['medias']['tmp_name'] ?? []) as $i => $tmp) {
@@ -42,7 +42,7 @@ entete($a ? 'Modifier' : 'Publier'); ?>
 <label>Quartier<input name="quartier" list="quartiers" required maxlength="60" value="<?= $val('quartier') ?>"></label><?= quartiers() ?>
 <label>Description (accès, distance du campus, conditions)<textarea name="description" rows="5" required maxlength="3000"><?= $val('description') ?></textarea></label>
 <fieldset><legend>Commodités</legend><?php foreach (COMMODITES as $c): ?><label class="case"><input type="checkbox" name="commodites[]" value="<?= e($c) ?>" <?= in_array($c, $coches, true) ? 'checked' : '' ?>> <?= e($c) ?></label><?php endforeach ?></fieldset>
-<?php if ($a): ?><div class="miniatures"><?php foreach (q('SELECT * FROM medias WHERE annonce_id = ?', [$id]) as $m): ?><label><?= $m['video'] ? '<video src="uploads/' . e($m['fichier']) . '"></video>' : '<img src="uploads/' . e($m['fichier']) . '" alt="">' ?><span class="case"><input type="checkbox" name="retirer[]" value="<?= (int)$m['id'] ?>"> Retirer</span></label><?php endforeach ?></div><?php endif ?>
-<label>Photos et vidéos (8 maximum ; photo 5 Mo, vidéo MP4 20 Mo)<input type="file" name="medias[]" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label>
+<?php if ($a): ?><div class="miniatures"><?php foreach (q('SELECT * FROM medias WHERE annonce_id = ?', [$id]) as $m): ?><label><?= $m['video'] ? '<video src="' . e(url_media($m['fichier'])) . '"></video>' : '<img src="' . e(url_media($m['fichier'])) . '" alt="">' ?><span class="case"><input type="checkbox" name="retirer[]" value="<?= (int)$m['id'] ?>"> Retirer</span></label><?php endforeach ?></div><?php endif ?>
+<label><?= STOCKAGE_BASE ? 'Photos (8 maximum)' : 'Photos et vidéos (8 maximum ; photo 5 Mo, vidéo MP4 20 Mo)' ?><input type="file" name="medias[]" data-reduire multiple accept="image/jpeg,image/png,image/webp<?= STOCKAGE_BASE ? '' : ',video/mp4,video/webm' ?>"></label>
 <button class="btn">Enregistrer</button></form>
 <?php pied();

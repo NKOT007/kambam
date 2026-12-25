@@ -9,3 +9,23 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
 $$('[data-confirmer]').forEach(b => b.addEventListener('click', e => { if (!confirm(b.dataset.confirmer)) e.preventDefault(); }));
 const role = document.getElementById('role');
 if (role) { const maj = () => $$('[data-locataire]').forEach(d => d.hidden = role.value !== 'locataire'); role.onchange = maj; maj(); }
+// Réduit les photos avant l'envoi (plus rapide, sans données GPS)
+$$('input[data-reduire]').forEach(champ => champ.addEventListener('change', async () => {
+  const bouton = champ.form.querySelector('button.btn'); bouton.disabled = true;
+  try {
+    const lot = new DataTransfer();
+    for (const f of champ.files) {
+      let sortie = f;
+      if (f.type.startsWith('image/')) try {
+        const img = await createImageBitmap(f, { imageOrientation: 'from-image' });
+        const r = Math.min(1, 1200 / Math.max(img.width, img.height));
+        const c = Object.assign(document.createElement('canvas'), { width: Math.round(img.width * r), height: Math.round(img.height * r) });
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.75));
+        if (b) sortie = new File([b], f.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
+      } catch (e) {}
+      lot.items.add(sortie);
+    }
+    champ.files = lot.files;
+  } finally { bouton.disabled = false; }
+}));

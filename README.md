@@ -27,3 +27,12 @@ define('ADMIN_PASS', 'un-mot-de-passe-long');
 
 ## Mises à jour
 Ne jamais effacer `uploads/` ni `config.local.php` sur le serveur.
+
+## Hébergement sur Vercel
+
+1. Importer ce dépôt dans Vercel.
+2. Ajouter une base **TiDB Cloud** (Vercel Marketplace) et la relier au projet : les variables `TIDB_*` sont créées automatiquement.
+3. Dans *Settings > Environment Variables*, ajouter `ADMIN_EMAIL` et `ADMIN_PASS` (8 caractères minimum), puis redéployer.
+
+Différences avec o2switch : photos seulement (pas de vidéos), enregistrées dans la base.
+Le moteur PHP utilisé (`vercel-php`) est communautaire, non officiel.

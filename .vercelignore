@@ -1,0 +1,5 @@
+config.local.php
+inc/base.sqlite
+uploads
+.htaccess
+.user.ini

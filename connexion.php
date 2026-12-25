@@ -1,7 +1,7 @@
 <?php require 'inc/app.php';
 $err = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $mail = strtolower(post('email')); $cle = hash('sha256', $mail . '|' . ($_SERVER['REMOTE_ADDR'] ?? ''));
+    $mail = strtolower(post('email')); $cle = hash('sha256', $mail . '|' . ((SUR_VERCEL ? ($_SERVER['HTTP_X_REAL_IP'] ?? null) : null) ?? $_SERVER['REMOTE_ADDR'] ?? ''));
     q('DELETE FROM tentatives WHERE moment < ?', [time() - 900]);
     if (q('SELECT COUNT(*) FROM tentatives WHERE cle = ?', [$cle])->fetchColumn() >= 5) $err = 'Trop d\'essais. Réessayez dans 15 minutes.';
     else {

@@ -19,8 +19,8 @@ $medias = q('SELECT * FROM medias WHERE annonce_id = ? ORDER BY video, id', [$id
 $fav = $u && q('SELECT 1 FROM favoris WHERE user_id = ? AND annonce_id = ?', [$u['id'], $id])->fetch();
 $msg = 'Bonjour, je vous contacte depuis Kambam pour « ' . $a['titre'] . ' » à ' . $a['quartier'] . ' (' . fcfa($a['prix']) . ' / mois). Est-il disponible ?';
 entete($a['titre']); ?>
-<article class="fiche"><div class="galerie"><?php foreach ($medias as $m): if ($m['video']): ?><video src="uploads/<?= e($m['fichier']) ?>" controls preload="metadata" playsinline></video>
-<?php else: ?><img src="uploads/<?= e($m['fichier']) ?>" alt="<?= e($a['titre']) ?>" loading="lazy"><?php endif; endforeach; if (!$medias): ?><div class="vide"><img src="logo.svg" alt="" width="90"></div><?php endif ?></div>
+<article class="fiche"><div class="galerie"><?php foreach ($medias as $m): if ($m['video']): ?><video src="<?= e(url_media($m['fichier'])) ?>" controls preload="metadata" playsinline></video>
+<?php else: ?><img src="<?= e(url_media($m['fichier'])) ?>" alt="<?= e($a['titre']) ?>" loading="lazy"><?php endif; endforeach; if (!$medias): ?><div class="vide"><img src="logo.svg" alt="" width="90"></div><?php endif ?></div>
 <div><span class="badge <?= e($a['statut']) ?>"><?= e(STATUTS[$a['statut']]) ?></span><h1><?= e($a['titre']) ?></h1>
 <p><?= e($a['type']) ?> · Quartier <b><?= e($a['quartier']) ?></b></p><p class="prix"><?= fcfa($a['prix']) ?> / mois</p>
 <p><?= nl2br(e($a['description'])) ?></p><p class="tags"><?php foreach (array_filter(explode(',', $a['commodites'])) as $c) echo '<span>' . e($c) . '</span>'; ?></p>
