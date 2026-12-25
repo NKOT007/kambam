@@ -3,7 +3,7 @@ $type = get('type'); $max = (int)get('max'); $quartier = get('quartier'); $statu
 $w = "WHERE a.etat = 'validee' AND u.bloque = 0"; $p = [];
 if (in_array($type, TYPES, true)) { $w .= ' AND a.type = ?'; $p[] = $type; }
 if ($max > 0) { $w .= ' AND a.prix <= ?'; $p[] = $max; }
-if ($quartier !== '') { $w .= ' AND a.quartier LIKE ?'; $p[] = "%$quartier%"; }
+if ($quartier !== '') { $w .= ' AND a.quartier ' . (DB_DRIVER === 'pgsql' ? 'ILIKE' : 'LIKE') . ' ?'; $p[] = "%$quartier%"; }
 if (isset(STATUTS[$statut])) { $w .= ' AND a.statut = ?'; $p[] = $statut; }
 $from = "FROM annonces a JOIN users u ON u.id = a.user_id $w";
 $total = (int)q("SELECT COUNT(*) $from", $p)->fetchColumn();

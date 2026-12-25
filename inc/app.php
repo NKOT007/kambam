@@ -9,6 +9,9 @@ function db(): PDO {
     if (DB_DRIVER === 'sqlite') {
         $pdo = new PDO('sqlite:' . __DIR__ . '/base.sqlite', null, null, $opt);
         $id = 'INTEGER PRIMARY KEY AUTOINCREMENT';
+    } elseif (DB_DRIVER === 'pgsql') {
+        $pdo = new PDO('pgsql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';sslmode=' . DB_SSL, DB_USER, DB_PASS, $opt);
+        $id = 'SERIAL PRIMARY KEY';
     } else {
         if (getenv('TIDB_HOST')) { // TiDB Cloud exige une connexion chiffrée
             foreach (['/etc/pki/tls/certs/ca-bundle.crt', '/etc/ssl/certs/ca-certificates.crt'] as $ca)
@@ -23,7 +26,9 @@ function db(): PDO {
         }
         $id = 'INT AUTO_INCREMENT PRIMARY KEY';
     }
-    foreach ([
+    // PostgreSQL : les tables ne sont créées qu'une fois
+    $pret = DB_DRIVER === 'pgsql' && $pdo->query("SELECT to_regclass('public.fichiers')")->fetchColumn();
+    if (!$pret) foreach ([
         "users (id $id, role VARCHAR(15) NOT NULL, nom VARCHAR(80) NOT NULL, email VARCHAR(150) NOT NULL UNIQUE, whatsapp VARCHAR(20) NOT NULL,
           mot_de_passe VARCHAR(255) NOT NULL, etablissement VARCHAR(100), niveau VARCHAR(40), bloque INT NOT NULL DEFAULT 0, cree_le TIMESTAMP DEFAULT CURRENT_TIMESTAMP)",
         "annonces (id $id, user_id INT NOT NULL, titre VARCHAR(100) NOT NULL, type VARCHAR(30) NOT NULL, prix INT NOT NULL, quartier VARCHAR(60) NOT NULL,
@@ -35,10 +40,19 @@ function db(): PDO {
         "tentatives (cle VARCHAR(64) NOT NULL, moment INT NOT NULL)",
         "sessions (id VARCHAR(128) NOT NULL PRIMARY KEY, donnees TEXT NOT NULL, maj INT NOT NULL)",
         "fichiers (nom VARCHAR(60) NOT NULL PRIMARY KEY, mime VARCHAR(30) NOT NULL, contenu MEDIUMTEXT NOT NULL)",
-    ] as $t) $pdo->exec("CREATE TABLE IF NOT EXISTS $t");
+    ] as $t) {
+        if (DB_DRIVER === 'pgsql') $t = str_replace('MEDIUMTEXT', 'TEXT', $t);
+        $pdo->exec("CREATE TABLE IF NOT EXISTS $t");
+        // Supabase : bloque l'accès aux tables par son API publique (l'application n'est pas concernée)
+        if (DB_DRIVER === 'pgsql') $pdo->exec('ALTER TABLE ' . strtok($t, ' ') . ' ENABLE ROW LEVEL SECURITY');
+    }
     if (ADMIN_EMAIL !== '' && strlen(ADMIN_PASS) >= 8 && !$pdo->query("SELECT COUNT(*) FROM users WHERE role = 'admin'")->fetchColumn()) {
-        $pdo->prepare("INSERT INTO users (role, nom, email, whatsapp, mot_de_passe) VALUES ('admin', 'Administrateur', ?, '', ?)")
-            ->execute([strtolower(ADMIN_EMAIL), password_hash(ADMIN_PASS, PASSWORD_DEFAULT)]);
+        $mail = strtolower(ADMIN_EMAIL); $mdp = password_hash(ADMIN_PASS, PASSWORD_DEFAULT);
+        // si cet e-mail a déjà un compte, il devient administrateur avec le mot de passe ADMIN_PASS
+        $maj = $pdo->prepare("UPDATE users SET role = 'admin', mot_de_passe = ?, bloque = 0 WHERE email = ?");
+        $maj->execute([$mdp, $mail]);
+        if (!$maj->rowCount()) $pdo->prepare("INSERT INTO users (role, nom, email, whatsapp, mot_de_passe) VALUES ('admin', 'Administrateur', ?, '', ?)")
+            ->execute([$mail, $mdp]);
     }
     return $pdo;
 }
@@ -47,7 +61,8 @@ class SessionsEnBase implements SessionHandlerInterface {
     public function open(string $path, string $name): bool { return true; }
     public function close(): bool { return true; }
     public function read(string $id): string|false { return (string)q('SELECT donnees FROM sessions WHERE id = ? AND maj > ?', [$id, time() - 86400])->fetchColumn(); }
-    public function write(string $id, string $data): bool { q('REPLACE INTO sessions (id, donnees, maj) VALUES (?,?,?)', [$id, $data, time()]); return true; }
+    public function write(string $id, string $data): bool { q(DB_DRIVER === 'mysql' ? 'REPLACE INTO sessions (id, donnees, maj) VALUES (?,?,?)'
+        : 'INSERT INTO sessions (id, donnees, maj) VALUES (?,?,?) ON CONFLICT (id) DO UPDATE SET donnees = excluded.donnees, maj = excluded.maj', [$id, $data, time()]); return true; }
     public function destroy(string $id): bool { q('DELETE FROM sessions WHERE id = ?', [$id]); return true; }
     public function gc(int $max): int|false { return q('DELETE FROM sessions WHERE maj < ?', [time() - 86400])->rowCount(); }
 }
