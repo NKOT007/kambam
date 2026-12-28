@@ -168,10 +168,11 @@ function entete(string $titre): void {
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= e($titre) ?> · Kambam</title><meta name="description" content="Kambam : trouver une chambre ou un studio à Ambam.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0f7a55">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1"><script src="app.js?v=2" defer></script></head><body>
+<link rel="stylesheet" href="style.css?v=2"><script src="app.js?v=3" defer></script></head><body>
 <header><nav><a class="logo" href="index.php"><img src="logo.svg" alt="" width="36" height="36"><b>Kam<span>bam</span></b></a>
-<button id="menu" aria-label="Menu" aria-expanded="false">☰</button><div id="liens"><a href="index.php#resultats">Logements</a>
+<button id="installer" class="btn" type="button" hidden>Installer</button><button id="menu" aria-label="Menu" aria-expanded="false">☰</button><div id="liens"><a href="index.php#resultats">Logements</a>
 <?php if (!$u): ?><a href="connexion.php">Connexion</a><a class="btn" href="inscription.php">Créer un compte</a>
 <?php else: if ($u['role'] === 'proprietaire'): ?><a href="proprietaire.php">Mon espace</a><a class="btn" href="publier.php">Publier</a>
 <?php elseif ($u['role'] === 'locataire'): ?><a href="favoris.php">Mes favoris</a><?php else: ?><a class="btn" href="admin.php">Administration</a><?php endif ?>

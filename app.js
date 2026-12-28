@@ -29,3 +29,17 @@ $$('input[data-reduire]').forEach(champ => champ.addEventListener('change', asyn
     champ.files = lot.files;
   } finally { bouton.disabled = false; }
 }));
+
+// Installation sur le téléphone
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+const installer = document.getElementById('installer');
+if (installer && !matchMedia('(display-mode: standalone)').matches && !navigator.standalone) {
+  let invite = null;
+  installer.hidden = false;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; });
+  addEventListener('appinstalled', () => installer.hidden = true);
+  installer.onclick = async () => {
+    if (invite) { invite.prompt(); invite = null; }
+    else alert('Android : ouvre ce site dans Chrome, menu ⋮, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».\niPhone : ouvre dans Safari, bouton Partager, puis « Sur l’écran d’accueil ».');
+  };
+}

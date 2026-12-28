@@ -1,7 +1,7 @@
 {
   "functions": { "api/index.php": { "runtime": "vercel-php@0.7.4" } },
   "routes": [
-    { "src": "/(style\\.css|app\\.js|logo\\.svg)", "dest": "/$1" },
+    { "src": "/(style\\.css|app\\.js|logo\\.svg|sw\\.js|manifest\\.webmanifest|icon-192\\.png|icon-512\\.png|icon-maskable\\.png)", "dest": "/$1" },
     { "src": "/(.*)", "dest": "/api/index.php" }
   ]
 }

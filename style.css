@@ -31,3 +31,5 @@ footer{background:#14231d;color:#cde;text-align:center;padding:28px 16px;margin-
 @keyframes fond{50%{background-position:100% 50%}}
 @media(max-width:720px){#menu{display:block}#liens{display:none;width:100%;flex-direction:column;padding:12px 0}#liens.ouvert{display:flex}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#installer{margin-left:auto;padding:8px 14px;font-size:14px}#installer[hidden]{display:none}@media(min-width:800px){#installer{order:3;margin-left:12px}}
