@@ -1,5 +1,11 @@
 # Kambam
 
+**En ligne :** https://kambam-smoky.vercel.app
+
+> Projet réalisé avec l’aide d’une IA.
+L’application peut s’installer sur téléphone.
+
+
 Plateforme de location de logements à Ambam (Cameroun).
 
 - **Bailleurs** : compte, espace personnel, annonces avec photos et vidéos, statut (disponible, en construction, occupé).
